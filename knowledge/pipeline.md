@@ -57,7 +57,7 @@ first failure; rerunning it resumes after the last done-flag. Each step checks i
 (an exit status in the render log, a `DONE` line in a computation log) rather than trusting the
 process exit code alone. `R/report/run_report.sh` ends with `FAILED <stock>, missing: ...` (exit 1)
 instead of `ALL DONE` when a step left no cache, and removes the logs of uncached steps before a
-run, so that an old "Execution halted" does not end the new run's wait loops. Start it in a detached `screen` session that passes `LD_LIBRARY_PATH`
+run. Its wait for a product's fit ends when that product's chain of steps ends, so an R process killed for memory or time (which writes no "Execution halted") stops the run instead of hanging it. Start it in a detached `screen` session that passes `LD_LIBRARY_PATH`
 (`rendering.md`).
 
 ## Cache inventory and guards

@@ -34,10 +34,13 @@ while (!dir.create(lock, showWarnings = FALSE)) {
   age <- difftime(Sys.time(), file.mtime(lock), units = "mins")
   if (!is.na(age) && age > 10) unlink(lock, recursive = TRUE) else Sys.sleep(2)
 }
-on.exit(unlink(lock, recursive = TRUE), add = TRUE)
-path <- here::here("config.yaml")
-res <- sync_config_lines(readLines(path, encoding = "UTF-8"), index_species, d, grid_km)
-writeLines(res$lines, path, useBytes = TRUE)
+# on.exit() does nothing at the top level of a script, so the lock is released in `finally`.
+res <- tryCatch({
+  path <- here::here("config.yaml")
+  res <- sync_config_lines(readLines(path, encoding = "UTF-8"), index_species, d, grid_km)
+  writeLines(res$lines, path, useBytes = TRUE)
+  res
+}, finally = unlink(lock, recursive = TRUE))
 
 cat("Stock:", index_species, "\n")
 cat("Decisions:", paste(names(res$new), unlist(res$new), sep = " = ", collapse = "; "), "\n")

@@ -37,6 +37,19 @@ budget_check() {
   status "budget: $u billing hours used so far"
 }
 
+# mem_times <mem> <factor>: multiply a SLURM memory value (MB, or with a K/M/G/T suffix) and
+# print it in MB, so that 16G and 16000 both scale. Whole numbers only.
+mem_times() {
+  local n=${1%[KkMmGgTt]} unit
+  unit=${1#"$n"}
+  case "$unit" in
+    K|k) n=$(( n / 1024 )) ;;
+    G|g) n=$(( n * 1024 )) ;;
+    T|t) n=$(( n * 1048576 )) ;;
+  esac
+  echo "$(( n * $2 ))M"
+}
+
 # run_array <stage> <phase> <names-file> <cpus> <mem-per-cpu> <time>: up to 3 tries per candidate
 run_array() {
   local stage=$1 phase=$2 file=$3 cpus=$4 mem=$5 time=$6 try todo n
@@ -56,7 +69,7 @@ run_array() {
       *-fit) mem=$FIT_MEM; time=$FIT_TIME ;;
       *-cv) mem=$CV_MEM; time=$CV_TIME ;;
     esac
-    [ "$try" -gt 1 ] && [ -n "${RETRY_MEM_FACTOR:-}" ] && mem="$(( ${mem%M} * RETRY_MEM_FACTOR ))M"
+    [ "$try" -gt 1 ] && [ -n "${RETRY_MEM_FACTOR:-}" ] && mem="$(mem_times "$mem" "$RETRY_MEM_FACTOR")"
     status "$stage $phase try $try: $n task(s), $cpus cpu x $mem, $time"
     sbatch --wait --parsable --account="$ACCOUNT" --partition="$PARTITION" --job-name="$sp-$stage-$phase" --array=1-"$n"%100 \
       --cpus-per-task="$cpus" --mem-per-cpu="$mem" --time="$time" \
