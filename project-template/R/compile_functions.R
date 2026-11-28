@@ -26,13 +26,27 @@ survey_short_names <- c(
 
 #' Path to the Biotic DuckDB database
 #'
-#' `BES_DATABASE_PATH` when set, else the BAIT default under the shared Fiskwise data folder,
-#' else the legacy location directly in the home folder (installs before `Fiskwise_data`).
+#' Order: the `BES_DB_PATH` environment variable (a file, or the folder holding it; the legacy
+#' names `BES_DATABASE_PATH` and `BIOTIC_DUCKDB` are still read), then `bes_db_path` in
+#' `~/.bait/config.json`, then the BAIT default under the shared Fiskwise data folder, then the
+#' legacy location directly in the home folder (installs before `Fiskwise_data`).
 #' @return Character path to `bioticexplorer.duckdb`.
 bes_db_path <- function() {
-  env <- Sys.getenv("BES_DATABASE_PATH")
-  if (nzchar(env)) return(path.expand(env))
+  env <- Sys.getenv(c("BES_DB_PATH", "BES_DATABASE_PATH", "BIOTIC_DUCKDB"))
+  env <- env[nzchar(env)]
+  if (length(env)) {
+    path <- path.expand(env[[1]])
+    if (dir.exists(path)) path <- file.path(path, "bioticexplorer.duckdb")
+    return(path)
+  }
   home <- if (.Platform$OS.type == "windows") Sys.getenv("USERPROFILE") else path.expand("~")
+  bait_config <- file.path(home, ".bait", "config.json")
+  if (file.exists(bait_config) && requireNamespace("jsonlite", quietly = TRUE)) {
+    configured <- tryCatch(jsonlite::read_json(bait_config)$bes_db_path, error = function(e) NULL)
+    if (is.character(configured) && length(configured) == 1 && nzchar(configured)) {
+      return(path.expand(configured))
+    }
+  }
   path <- file.path(home, "Fiskwise_data", "IMR_biotic_BES_database", "bioticexplorer.duckdb")
   if (file.exists(path)) return(path)
   file.path(home, "IMR_biotic_BES_database", "bioticexplorer.duckdb")

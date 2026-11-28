@@ -15,7 +15,8 @@
 #     SPECIES_NAME: "Ling"
 #     SPECIES_SLUG: "ling"
 #     SPECIES_LATIN: "Molva molva"
-#     STOCK_CODE: "lin.27.1-2"
+#     STOCK_CODE: "lin"
+#     ICES_STOCK_ID: "lin.27.1-2"
 #     FILTER_SP: ["lange"]
 #     OVER_CM: 67
 #     PREDICTION_REGION_FILE: "data/source/ling-prediction-region.gpkg"
@@ -27,7 +28,8 @@ SPECIES_NAME:  "{{SPECIES_NAME}}"     # display name, e.g. "Beaked redfish"
 SPECIES_SLUG:  "{{SPECIES_SLUG}}"     # kebab-case slug for folders/files, e.g. "snabeluer"
 SPECIES_LATIN: "{{SPECIES_LATIN}}"    # binomial, e.g. "Sebastes mentella"
 STOCK_SLUG:    "{{STOCK_SLUG}}"       # file prefix of the docs/data documents; default SPECIES_SLUG
-STOCK_CODE:    null                   # ICES stock code, e.g. "reb.27.1-2"
+STOCK_CODE:    null                   # ICES short species code, lower case, e.g. "reb"
+ICES_STOCK_ID: null                   # full ICES stock code, e.g. "reb.27.1-2"
 AREA_LABEL:    "{{AREA_LABEL}}"       # area in document titles, e.g. "ICES 1–2" or "N62"
 PURPOSE: null                         # one sentence: why the index is made (benchmark, assessment)
 

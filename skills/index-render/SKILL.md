@@ -45,18 +45,20 @@ or complete the statement in any document it reports before rendering.
 Use a background process and save output to `logs/` so rendering can continue after the
 conversation or terminal closes. `screen` is one option on systems where it is installed. Fill placeholders such as `<slug>`, `<doc>` and `<path>` with plain names (letters, digits, `_`, `-`, and `/` in paths); never paste user text containing quotes, `$`, `;` or backticks into these commands.
 
+Use the project's `render.sh`, which writes `logs/<doc>-<timestamp>.log` with the host, commit
+and exit status, sets a UTF-8 locale, and carries `LD_LIBRARY_PATH` into screen
+(`run_logged.sh` does the work; projects scaffolded before it existed have only the older
+`render.sh`):
+
 ```bash
-screen -dmS <slug>-<doc> bash -c '
-  quarto render "docs/<path>/<doc>.qmd" > "logs/<doc>-$(date +%Y%m%d-%H%M%S).log" 2>&1
-'
+RENDER_LD_LIBRARY_PATH="$LD_LIBRARY_PATH" screen -dmS <slug>-<doc> ./render.sh "docs/<path>/<doc>.qmd"
 ```
 
 Portable fallback (macOS/Linux):
 
 ```bash
-log="logs/<doc>-$(date +%Y%m%d-%H%M%S).log"
-nohup quarto render "docs/<path>/<doc>.qmd" > "$log" 2>&1 < /dev/null &
-echo "PID $!; log $log"
+nohup ./render.sh "docs/<path>/<doc>.qmd" < /dev/null > /dev/null 2>&1 &
+echo "PID $!"
 ```
 
 Windows PowerShell: `Start-Process quarto -ArgumentList @('render', 'docs/<path>/<doc>.qmd')

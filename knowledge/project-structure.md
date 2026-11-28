@@ -104,7 +104,8 @@ the method. All documents and their rendered outputs stay under `docs/`.
 ## `config.yaml` fields (stamped by `scaffold.R`)
 
 `SPECIES_NAME` (display), `SPECIES_SLUG` (folder/file slug), `SPECIES_LATIN`, `STOCK_SLUG`
-(data-document prefix), `STOCK_CODE`, `AREA_LABEL` (area in titles), `PURPOSE` (one sentence),
+(data-document prefix), `STOCK_CODE` (ICES short code, e.g. `reb`), `ICES_STOCK_ID` (full ICES
+stock code, e.g. `reb.27.1-2`), `AREA_LABEL` (area in titles), `PURPOSE` (one sentence),
 `STOCK_SUBAREAS` + `ICES_AREAS_FILE` (ICES-area stock definition; empty → `REGION_FILE` polygon),
 `MAP_LIMITS`, `LENGTH_LIMITS`, `CRUISE_SERIES_LABELS`, `FILTER_SP`
 (Norwegian commonname value(s)), `SURVEYS` (cruise-series labels to include), `USE_SPD` (true/false),

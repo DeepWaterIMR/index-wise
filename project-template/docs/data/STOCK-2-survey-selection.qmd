@@ -68,7 +68,7 @@ last_year <- as.integer(cfg$LAST_YEAR %||% (as.integer(format(Sys.Date(), "%Y"))
 
 # Purpose
 
-This document selects the IMR bottom-trawl survey data used for the `r sp` (*`r cfg$SPECIES_LATIN`*) survey indices in `r area_label` (stock `r cfg$STOCK_CODE`). `r cfg$PURPOSE`
+This document selects the IMR bottom-trawl survey data used for the `r sp` (*`r cfg$SPECIES_LATIN`*) survey indices in `r area_label` (stock `r stock_id`). `r cfg$PURPOSE`
 
 The document answers which surveys, hauls and catch records enter the indices, and which are excluded and why. Its output is the compiled station dataset in `data/output/`, which is described further in the companion data report ([`r stock`-3-data](`r stock`-3-data.html)) and is the input to the spatiotemporal sdmTMB models [@Vihtakari2026]. Species, survey and model settings are read at run time from `config.yaml`.
 

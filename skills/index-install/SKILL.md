@@ -128,10 +128,15 @@ do not run a second installer here. If installation is disabled, or the target p
 standalone install, use this check only with the user's authorization to add missing packages:
 
 ```r
-for (p in c("sdmTMB", "ggOceanMaps", "sf", "quarto"))
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+for (p in c("sf", "quarto", "DBI", "duckdb"))
   if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
-if (!requireNamespace("sdmTMBexperiments", quietly = TRUE))
-  remotes::install_github("DeepWaterIMR/sdmTMBexperiments")
+# GitHub sources, as in R/0_setup.R and the Fiskwise registry (packages.json)
+github <- c(sdmTMB = "sdmTMB/sdmTMB", ggOceanMaps = "MikkoVihtakari/ggOceanMaps",
+            ggFishPlots = "DeepWaterIMR/ggFishPlots",
+            sdmTMBexperiments = "DeepWaterIMR/sdmTMBexperiments")
+for (p in names(github))
+  if (!requireNamespace(p, quietly = TRUE)) remotes::install_github(github[[p]], upgrade = "never")
 library(sdmTMBexperiments)  # attaches ggOceanMaps
 ```
 

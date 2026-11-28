@@ -24,8 +24,9 @@ separate, explicit BAIT action.
 ## Step 1 — Locate the install
 
 Read `index_template_path` from `~/.index-wise/config.json`. For existing installs, fall back
-to `~/.index-template/config.json`. If neither config points to a git repo, tell the user to
-run `index-install` first and stop.
+to `~/.index-template/config.json`, then to `components.index-wise.path` in
+`~/.fiskwise/config.json`. If none points to a git repo, tell the user to run `index-install`
+first and stop.
 
 ## Step 2 — Pull
 

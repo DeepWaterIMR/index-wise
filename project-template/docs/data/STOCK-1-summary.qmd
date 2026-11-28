@@ -170,7 +170,7 @@ if (!is.null(rec)) paste0("- **Recommended index for ", assessment_model, ":** t
 
 # Introduction
 
-This document summarises the IMR bottom-trawl survey indices for `r sp` (*`r cfg$SPECIES_LATIN`*) in `r area_label` (stock `r cfg$STOCK_CODE`; @tbl-documents). `r cfg$PURPOSE` Three indices are calculated with spatiotemporal GLMMs in sdmTMB [@anderson2025; @Vihtakari2026]: two unsmoothed indices for `r assessment_model`, total biomass and fishable biomass, with independent (IID) spatiotemporal fields and a year factor, so that each year's value comes from that year's hauls`r if (have_results && fishable_no_year) " (the fishable model without the year factor, which could not be estimated)" else ""`; and a smoothed total biomass index with autocorrelated (AR1) fields as a reference for the trend. This summary gives the main points; each section links to the document with the details.
+This document summarises the IMR bottom-trawl survey indices for `r sp` (*`r cfg$SPECIES_LATIN`*) in `r area_label` (stock `r stock_id`; @tbl-documents). `r cfg$PURPOSE` Three indices are calculated with spatiotemporal GLMMs in sdmTMB [@anderson2025; @Vihtakari2026]: two unsmoothed indices for `r assessment_model`, total biomass and fishable biomass, with independent (IID) spatiotemporal fields and a year factor, so that each year's value comes from that year's hauls`r if (have_results && fishable_no_year) " (the fishable model without the year factor, which could not be estimated)" else ""`; and a smoothed total biomass index with autocorrelated (AR1) fields as a reference for the trend. This summary gives the main points; each section links to the document with the details.
 
 ```{r}
 #| label: tbl-documents

@@ -163,6 +163,9 @@ source(here::here("R", "cpue_helpers.R"))
 area_label <- if (length(cfg$STOCK_SUBAREAS)) {
   paste("ICES subareas", paste(unlist(cfg$STOCK_SUBAREAS), collapse = " and "))
 } else cfg$REGION_LABEL %||% cfg$AREA_LABEL %||% cfg$REGION %||% "the stock area"
+# Stock name in the documents: the full ICES stock code (ICES_STOCK_ID); projects made before
+# it existed kept the full code in STOCK_CODE, which is now the short species code.
+stock_id <- cfg$ICES_STOCK_ID %||% cfg$STOCK_CODE %||% "not set"
 area_short <- if (length(cfg$STOCK_SUBAREAS)) {
   paste0("ICES ", paste(unlist(cfg$STOCK_SUBAREAS), collapse = "\u2013"))
 } else cfg$AREA_LABEL %||% cfg$REGION %||% ""

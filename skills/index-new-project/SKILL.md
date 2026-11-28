@@ -70,7 +70,8 @@ every answer for `ai/memory/scaffold-interview.md`.
 11. **Years** — first year to include (default `> 1980`). Ask from which year the main stock
     area was sampled regularly: sparse early years destabilise the fits and give an index that
     cannot be trusted, so the series often starts later than the database does.
-12. **Stock and domain** — stock code and slug (`STOCK_SLUG`, prefix of the `docs/data/`
+12. **Stock and domain** — ICES short code (`STOCK_CODE`, e.g. `reb`), full ICES stock code
+    (`ICES_STOCK_ID`, e.g. `reb.27.1-2`), slug (`STOCK_SLUG`, prefix of the `docs/data/`
     documents), stock area as ICES subareas (`STOCK_SUBAREAS`) or a polygon, the purpose
     sentence (`PURPOSE`), study area / prediction region, CRS (EPSG), grid cell size (km), mesh
     cutoff (km), barrier mesh yes/no, depth range of the grid (`MIN_DEPTH`, `MAX_DEPTH`). Has an
@@ -107,7 +108,7 @@ definition when seasons are combined, or how late-arriving data are handled).
    is typical). Never scaffold at a system root.
 2. Write `config.yaml` values from the answers (see fields in `knowledge/project-structure.md`).
    For several stocks, put the identity keys (`SPECIES_NAME`, `SPECIES_SLUG`, `SPECIES_LATIN`,
-   `FILTER_SP`, `STOCK_CODE`, `OVER_CM`, ...) of each in a `SPECIES_SETTINGS` block keyed by its
+   `FILTER_SP`, `STOCK_CODE`, `ICES_STOCK_ID`, `OVER_CM`, ...) of each in a `SPECIES_SETTINGS` block keyed by its
    stock key; the scaffold writes one set of numbered documents per stock.
 3. Run `scaffold.R` from the index-wise install:
 

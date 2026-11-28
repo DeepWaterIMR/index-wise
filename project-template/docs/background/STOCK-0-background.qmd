@@ -61,7 +61,7 @@ survey_lengths <- readRDS(file.path(out_dir, "length-data.rds"))
 
 # Purpose
 
-This document collects the assessment history, management and comparative background for `r sp` (*`r cfg$SPECIES_LATIN`*, stock `r cfg$STOCK_CODE`) in `r area_label`. <!-- PLACEHOLDER: purpose of the index work (benchmark, assessment model). Mark statements not yet confirmed from the primary source with *(to verify)*. -->
+This document collects the assessment history, management and comparative background for `r sp` (*`r cfg$SPECIES_LATIN`*, stock `r stock_id`) in `r area_label`. <!-- PLACEHOLDER: purpose of the index work (benchmark, assessment model). Mark statements not yet confirmed from the primary source with *(to verify)*. -->
 
 # Current assessment and advice
 
@@ -77,7 +77,7 @@ This document collects the assessment history, management and comparative backgr
 
 # Fishable length
 
-The fishable-biomass index for `r sp` (*`r cfg$SPECIES_LATIN`*, stock `r cfg$STOCK_CODE`) includes fish at or above a length threshold that represents the size of fish caught by the fishery. This section shows how the threshold was derived from the length distribution of the commercial longline catch in `r area_label`. The threshold is used as `OVER_CM` in `config.yaml` (currently `r cfg$OVER_CM` cm).
+The fishable-biomass index for `r sp` (*`r cfg$SPECIES_LATIN`*, stock `r stock_id`) includes fish at or above a length threshold that represents the size of fish caught by the fishery. This section shows how the threshold was derived from the length distribution of the commercial longline catch in `r area_label`. The threshold is used as `OVER_CM` in `config.yaml` (currently `r cfg$OVER_CM` cm).
 
 The data are length measurements of `r sp` from the Norwegian reference fleet (Referanseflåten) catches with gear category `r cfg$FISHABLE_GEAR %||% "Hooks"` in `r area_label`, `r min(cl$year)`–`r max(cl$year)`, read from the IMR Biotic database when this document is rendered. The records are confidential; only aggregated length frequencies are shown and nothing is saved. The data contain `r n_fmt(nrow(cl))` measured fish.
 

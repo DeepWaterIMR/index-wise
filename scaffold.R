@@ -40,7 +40,7 @@
 
 # --- Locate the project-template/ directory -------------------------------------------
 # Order: explicit arg -> ~/.index-wise/config.json -> legacy
-# ~/.index-template/config.json -> ./project-template -> error.
+# ~/.index-template/config.json -> ~/.fiskwise/config.json -> ./project-template -> error.
 .find_template <- function(template = NULL) {
   if (!is.null(template) && dir.exists(template)) return(normalizePath(template))
 
@@ -49,6 +49,15 @@
   if (requireNamespace("jsonlite", quietly = TRUE)) {
     for (cfg_json in cfg_jsons[file.exists(cfg_jsons)]) {
       p <- tryCatch(jsonlite::read_json(cfg_json)$index_template_path,
+                    error = function(e) NULL)
+      if (!is.null(p)) {
+        cand <- file.path(p, "project-template")
+        if (dir.exists(cand)) return(normalizePath(cand))
+      }
+    }
+    fiskwise_json <- path.expand("~/.fiskwise/config.json")
+    if (file.exists(fiskwise_json)) {
+      p <- tryCatch(jsonlite::read_json(fiskwise_json)$components[["index-wise"]]$path,
                     error = function(e) NULL)
       if (!is.null(p)) {
         cand <- file.path(p, "project-template")

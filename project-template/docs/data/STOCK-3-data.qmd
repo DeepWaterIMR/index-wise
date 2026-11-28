@@ -83,7 +83,7 @@ prod_cols <- stats::setNames(c("#0072B2", "#D55E00"), levels(products$product))
 
 # Purpose
 
-This document describes the compiled IMR bottom-trawl data for the `r sp` (*`r cfg$SPECIES_LATIN`*) survey indices in `r area_label` (stock `r cfg$STOCK_CODE`). It explains and shows the two kinds of data that enter the spatiotemporal sdmTMB models [@Vihtakari2026]: the station-based catches, which give total biomass, and the length measurements, which divide each catch into fishable (≥ `r over_cm` cm) and smaller fish.
+This document describes the compiled IMR bottom-trawl data for the `r sp` (*`r cfg$SPECIES_LATIN`*) survey indices in `r area_label` (stock `r stock_id`). It explains and shows the two kinds of data that enter the spatiotemporal sdmTMB models [@Vihtakari2026]: the station-based catches, which give total biomass, and the length measurements, which divide each catch into fishable (≥ `r over_cm` cm) and smaller fish.
 
 The input is the compiled dataset written by the survey-selection document ([`r stock`-2-survey-selection](`r stock`-2-survey-selection.html)), which documents the stock area, haul filter, surveys, gear and timing; those are not repeated here. The output is a judgement of whether the total-biomass and fishable-biomass responses are fit to be modelled, and where their coverage is thin.
 
