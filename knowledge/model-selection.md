@@ -97,7 +97,7 @@ comparison made on it.
 
 Stage 2 has an assessment constraint, not just a statistical one — see the section below.
 
-## Mesh resolution: the coarsest mesh within one SE of the best
+## Mesh resolution: the fastest mesh within tolerance of the best
 
 A finer mesh is not a better model by default. It is a larger one: more random-field vertices
 per time step, longer fits (time grows roughly with the square of the vertex count), more
@@ -224,8 +224,10 @@ calling the selection final.
 (converged, comparable, passing `sanity()`), choose the one with the fewest parameters whose
 cross-validated ELPD is within one **paired** standard error of the best. The paired SE comes
 from the per-observation differences on one shared fold assignment, which is far smaller than
-the SE of either ELPD alone. Apply the same rule to every stage, the formula stage included —
-an exception for "best ELPD" there quietly re-admits the larger model.
+the SE of either ELPD alone. Apply the same rule to every model-structure stage (random-field
+components, family, fixed effects), the formula stage included — an exception for "best ELPD"
+there quietly re-admits the larger model. The computational stages, mesh and prediction grid,
+use the index tolerance $\tau$ instead (see *Mesh resolution* above).
 
 - **Separate selection sets.** When one stage serves two products — the IID + year structure
   for a SPiCT index and the AR1/RW structure without a year factor for a smoothed index — run
@@ -553,7 +555,7 @@ Statistical fit is not the only criterion here. Total and length-group indices, 
 descriptions of the stock, use `spatiotemporal = "ar1"` and **no** year fixed effect. An index
 that feeds a state-space assessment model — **SPiCT above all**, and also SAM or a state-space
 JABBA — defaults to `spatiotemporal = "iid"` with **year as a fixed effect**
-(`formula = value ~ 0 + factor(year) + ...`). Advise this whenever `ASSESSMENT_MODEL` is SPiCT,
+(`formula = value ~ 0 + fyear + ...`, with `fyear` a precomputed factor column, never inline `factor(year)`). Advise this whenever `ASSESSMENT_MODEL` is SPiCT,
 without waiting to be asked.
 
 Why: an `ar1` or `rw` field, a smoother on year (`s(year)`), or `time_varying = ~ 1` all borrow

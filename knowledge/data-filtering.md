@@ -149,13 +149,19 @@ the catch and drop them; write a report to `ai/review/` for inspection.
 dupe_ids <- stn |>
   dplyr::filter(commonname %in% filter_sp) |>
   dplyr::group_by(cruiseseriescode, haul_id, commonname) |>
-  dplyr::reframe(
-    catchweight       = sum(catchweight, na.rm = TRUE),
-    catchcount        = sum(catchcount, na.rm = TRUE),
+  dplyr::summarise(
+    catchweight        = sum(catchweight, na.rm = TRUE),
+    catchcount         = sum(catchcount, na.rm = TRUE),
     lengthsampleweight = sum(lengthsampleweight, na.rm = TRUE),
-    lengthsamplecount  = sum(lengthsamplecount, na.rm = TRUE)
+    lengthsamplecount  = sum(lengthsamplecount, na.rm = TRUE),
+    weight_missing     = any(is.na(catchweight)),
+    count_missing      = any(is.na(catchcount)),
+    .groups = "drop"
   ) |>
-  dplyr::filter(catchcount < lengthsamplecount | catchweight < lengthsampleweight) |>
+  # compare recorded totals only: a missing count or weight sums to 0 and would
+  # drop a valid haul
+  dplyr::filter((!count_missing & catchcount < lengthsamplecount) |
+                  (!weight_missing & catchweight < lengthsampleweight)) |>
   dplyr::pull(haul_id)
 
 stn <- dplyr::filter(stn, !haul_id %in% dupe_ids)

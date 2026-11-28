@@ -224,11 +224,18 @@ compile_species_stations <- function(con, cfg, last_year) {
       lengthsampleweight = sum(lengthsampleweight, na.rm = TRUE),
       lengthsamplecount = sum(lengthsamplecount, na.rm = TRUE),
       weight_missing = any(is.na(catchweight)),
+      count_missing = any(is.na(catchcount)),
       .groups = "drop"
     )
 
   # Inconsistent records: the length sample exceeds the catch in count or weight.
-  inconsistent <- dplyr::filter(sp_catch, count < lengthsamplecount | biomass < lengthsampleweight)
+  # Compare only recorded totals: a missing catchcount or catchweight sums to 0 and
+  # would otherwise flag (and drop) valid hauls.
+  inconsistent <- dplyr::filter(
+    sp_catch,
+    (!count_missing & count < lengthsamplecount) |
+      (!weight_missing & biomass < lengthsampleweight)
+  )
   # Incomplete records: target recorded but no weight.
   incomplete <- dplyr::filter(sp_catch, weight_missing & biomass == 0)
 
