@@ -25,7 +25,7 @@ lifecycle. If this skill was invoked by that workflow, handle only index-wise-sp
 and leave clone, registry, shared-skill registration, and dependency bookkeeping to the parent.
 The standalone procedure below remains available.
 
-## Step 1 — Check workflow dependencies when needed
+## Step 1 — Check dependencies
 
 index-wise does **not** define its own privacy gate. BAIT owns Biotic access and its privacy
 onboarding; check or install BAIT when the user is ready to compile Biotic data, not merely to
@@ -39,7 +39,10 @@ install the index-wise knowledge pack.
    wise-writing on demand when needed; its absence does not block standalone index-wise install
    or model work that does not produce those documents. See `knowledge/wise-writing.md`.
 
-## Step 2 — Clone index-wise to a sensible place
+## Step 2 — Locate or clone
+
+Reuse an install recorded in `~/.index-wise/config.json` (`index_template_path`) or
+`~/.fiskwise/config.json` → `components.index-wise.path` before cloning.
 
 Clone next to BAIT (read `bait_path` from `~/.bait/config.json` and use its parent), or another
 user-space location the user prefers. **Never** clone at a filesystem root or system directory.
@@ -51,7 +54,7 @@ git clone https://github.com/DeepWaterIMR/index-wise "<path>/index-wise"
 If the user started by cloning the URL into the current workspace, reuse that clone instead of
 duplicating it.
 
-## Step 3 — Install skills globally
+## Step 3 — Install the skills globally
 
 Link each `index-*` skill directory directly to its source in this repository. On first
 migration, compare and back up same-named legacy Codex skills, then move differing old
@@ -109,6 +112,12 @@ with a symbolic link to the source. Move matching legacy Codex folders to a date
 after comparing them; leave unrelated legacy folders in place. Reconcile wanted differences
 into the index-wise source before a later sync.
 
+On Windows without symbolic-link privileges, copy each source skill into its own destination
+folder instead. Verify its `SKILL.md` before retiring a legacy copy, and refresh copied skills
+on updates. Do not require administrator privileges solely to install the knowledge pack.
+
+## Step 4 — Record the install
+
 Record the install in `~/.index-wise/config.json`. In managed mode, leave registry and pack
 config updates to `fiskwise-install`; it preserves the compatible `index_template_path` key.
 For standalone installation:
@@ -120,7 +129,7 @@ For standalone installation:
 Keep the `index_template_path` key for compatibility. The scaffold checks this canonical
 file first, then falls back to the legacy `~/.index-template/config.json`.
 
-## Step 4 — Verify the R toolchain
+## Step 5 — Verify the toolchain
 
 Confirm the modelling packages are installed (see `knowledge/packages.md`). In
 Fiskwise-managed mode, `fiskwise-install` uses the saved R-install consent and package helper;
@@ -152,7 +161,3 @@ Tell the user index-wise is installed and how to start:
 > surveys, using index-wise."*
 
 That triggers `index-new-project`.
-
-On Windows without symbolic-link privileges, copy each source skill into its own destination
-folder instead. Verify its `SKILL.md` before retiring a legacy copy, and refresh copied skills
-on updates. Do not require administrator privileges solely to install the knowledge pack.

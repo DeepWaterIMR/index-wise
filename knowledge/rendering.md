@@ -140,7 +140,7 @@ Follow the log with:  tail -f logs/fit-*.log
   `knitr::is_latex_output()`, so Word gets them too.
 - **Word layout for an index working document.** The workflow QMDs are HTML; when a final report
   also goes to Word, follow "Word layout fixes" in wise-writing's `quarto-reporting`
-  (`references/formal-reports.md`). Copy its `scripts/docx_tidy.R`, `scripts/render_word.R` and
+  (`references/formal-reports.md`). Copy its `scripts/docx_postprocess.R`, `scripts/render_word.R` and
   `scripts/make_word_reference.R` into the project's `R/`. The hooks an index report needs:
   - `columns: 10000` in the `docx:` format. Otherwise Pandoc fixes relative column widths for
     any pipe table with a row longer than 72 characters, and label columns shrink to one

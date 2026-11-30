@@ -27,7 +27,7 @@ rm(.setup_frames, .setup_file, .setup_root)
 # not on CRAN and NA for the rest. `sdmTMBexperiments` must be ATTACHED (not used as `::`) so
 # that ggOceanMaps land data is on the search path. Missing packages are not installed unless
 # the analyst explicitly opts in for a run with R_INDEX_INSTALL_MISSING=true. The shared helper
-# also respects renv and R_AW_INSTALL_MISSING=false.
+# also respects renv and FISKWISE_INSTALL_MISSING=false.
 #
 # `here` and `knitr` are deliberately absent: each qmd calls `here::here()` in its own setup
 # chunk *before* sourcing this file, so both must already exist for that source() to run at all.
