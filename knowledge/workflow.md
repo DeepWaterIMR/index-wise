@@ -83,7 +83,7 @@ carried-forward model is not the table's winner.
 
 ## Step 4 — Final report + extensions (skill: `index-final-report`)
 
-Modelled on `ref-assessment-index/benchmark/beaked`. Extend the validated model to the full
+Extend the validated model to the full
 set of assessment products:
 
 - **Multiple indices**: total biomass, over-X-cm biomass, and length-group abundance indices.

@@ -1,6 +1,7 @@
 ---
 name: index-sdmtmb
-description: Explain, write, review, or debug an sdmTMB survey index in any project or folder layout — response and offsets, coordinates in km, mesh, delta and Tweedie families, spatial and spatiotemporal fields, extra_time, prediction grids, get_index and bias correction, sanity() and residuals, comparable model selection (AIC, cross-validation), and the assessment constraint on the spatiotemporal structure. Use for any sdmTMB index question ("why does my index fail sanity()?", "which family?", "is this AIC comparison valid?") in an existing repository, or before writing or reviewing index model code; use the index-* step skills inside a scaffolded index-wise project.
+description: Explain, write, review or debug an sdmTMB survey index in any layout (families, mesh, fields, grids, get_index, sanity(), model selection). Use outside a scaffolded index-wise project; inside one use the index-* steps, and for CPUE index-cpue-model.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

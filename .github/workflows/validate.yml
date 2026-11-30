@@ -29,8 +29,6 @@ jobs:
             any::knitr
       - name: Validate synthetic handoff and scaffold
         working-directory: index-wise
-        env:
-          SPICT_ACADEMIC_WRITING: ${{ github.workspace }}/wise-writing
         run: |
           Rscript config/test-assessment-index-handoff.R
           Rscript config/test-index-helpers.R

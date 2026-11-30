@@ -1,6 +1,7 @@
 ---
 name: index-review
-description: Review an index-wise project (or the index-wise project template) for bugs, config–code drift, stale or inconsistent text, factual and methodological errors, broken Quarto mechanics, cache and pipeline faults, and privacy slips — a mechanical lint plus a checklist-driven reading review, ending in a ranked findings report. Use when the user asks to review, audit, check or proof-read an index project, before a benchmark or hand-off, after a large revision, or before an expensive full rerun.
+description: Review an index-wise project or template for bugs, config-code drift, stale text, method errors, Quarto and cache faults and privacy slips, ending in ranked findings. Use to audit an index project before a benchmark, hand-off or full rerun.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

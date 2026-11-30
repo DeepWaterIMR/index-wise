@@ -1,6 +1,7 @@
 ---
 name: index-cpue-data
-description: Prepare commercial catch-and-effort data (ERS electronic logbooks, aggregated logbooks or sales notes) for a standardised CPUE index — map the extract to the record schema, reconcile with landings, resolve vessel identity, apply the documented filter cascade and core-fleet thresholds, and explore effort, fleet composition and spatial coverage. Use when the user asks for a CPUE, LPUE or commercial (logbook) index, or to prepare or check logbook data for one.
+description: Prepare commercial catch-and-effort data (ERS logbooks or sales notes) for a CPUE index (schema, landings reconciliation, vessel identity, filters, core fleet). Use for a CPUE, LPUE or logbook index, before index-cpue-model.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

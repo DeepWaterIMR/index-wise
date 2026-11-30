@@ -1,6 +1,7 @@
 ---
 name: index-install
-description: Install or set up index-wise for building sdmTMB survey indices. Use when the user says "install index-wise", "install https://github.com/DeepWaterIMR/index-wise", "set up index-wise", or first asks to build a survey index and index-wise is not yet installed. Runs onboarding: ensure BAIT, clone index-wise, install skills globally, verify R packages.
+description: Install or set up index-wise for sdmTMB survey indices ("install index-wise", "install https://github.com/DeepWaterIMR/index-wise"), or when an index is requested and the pack is missing. Ensures BAIT, clones it, registers skills and checks R.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

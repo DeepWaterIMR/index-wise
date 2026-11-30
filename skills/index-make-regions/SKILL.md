@@ -1,6 +1,7 @@
 ---
 name: index-make-regions
-description: Create, modify, validate, order, save, or map named spatial study-region polygons for survey-data extraction, sdmTMB prediction grids, stock assessment, or other spatial analyses. Use when a user asks for non-overlapping regions, a study area, region boundaries, a region GeoPackage, polygon validation, or a ggOceanMaps region map.
+description: Create, edit, validate, order, save or map named study-region polygons for survey extraction, prediction grids or assessments. Use for non-overlapping regions, a study area, a region GeoPackage or a ggOceanMaps region map.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

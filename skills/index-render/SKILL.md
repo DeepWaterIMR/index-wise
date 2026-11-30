@@ -1,6 +1,7 @@
 ---
 name: index-render
-description: Render the (slow) Quarto index documents safely — code-review first, then run the render detached in a screen session with a log in logs/, tell the user the session name, suggest a server, and flip caching toggles to FALSE once outputs exist. Use whenever an index qmd needs compiling.
+description: Render slow index Quarto documents safely, with a code review first, a detached run with a log, and caching toggles off once outputs exist. Use whenever an index .qmd needs compiling.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

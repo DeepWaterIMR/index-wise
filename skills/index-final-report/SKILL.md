@@ -1,6 +1,7 @@
 ---
 name: index-final-report
-description: Step 4 of the index workflow — build the self-contained final model report (multiple indices, diagnostics, regional, retrospective, survey-comparison and influence sections) and export the selected index for assessment. Use after the model is validated (step 3). Modelled on ref-assessment-index/benchmark/beaked. For sdmTMB index work outside a scaffolded index-wise project, use index-sdmtmb.
+description: Step 4 of index-wise. Build the final model report (indices, diagnostics, regional, retro, survey comparison, influence) and export the selected index. Use after step 3 in a scaffolded project; elsewhere use index-sdmtmb.
+license: MIT
 ---
 
 <!-- pack-resources:start -->
@@ -14,9 +15,9 @@ links that leave this skill's folder against the source skill there. Use absolut
 # Step 4 — Final report + extensions
 
 Goal: extend the validated model to the full set of assessment products, write the final
-report, and export the selected index. Modelled on
-`ref-assessment-index/docs/benchmark/beaked/` (the `reb-assessment-survey-indices.qmd` document
-and its `*-section.qmd` includes).
+report, and export the selected index. The report is
+`docs/sdmtmb/<stock>/<stock>-6-report.qmd`, with the sensitivity sections included from
+`docs/sdmtmb/sections/*-section.qmd`.
 
 Before producing project files, read `knowledge/wise-writing.md` and the installed
 `academic-style`, `academic-conventions`, and `academic-data-report` skills. Apply their
@@ -47,7 +48,7 @@ conventions to every generated artifact; retain index-wise's scientific workflow
 
 ## Report structure and computation
 
-The report follows the beaked-redfish benchmark document and must stand on its own for a
+The report must stand on its own for a
 reviewer: Introduction (products, assessment use, pointers to the data and validate
 documents), Material and methods (data overview with a table by survey series, hauls per year
 and an annual density bubble map; model structure with the linear predictor written out;
@@ -58,7 +59,7 @@ partitioning, spatial and spatiotemporal field maps, mean and annual density map
 indices (absolute, mean-scaled and CV panels), the sensitivity sections, exported indices,
 and index tables in the appendix. Data selection and model selection are summarised and
 linked, not repeated: mesh, barrier, anisotropy and mesh-CV comparisons belong in
-`validate.qmd`.
+`<stock>-5-validate.qmd`.
 
 All slow work runs on a server through `R/report/run_report.sh`, which runs
 `R/report/report_compute.R` step by step (grid, fit and post per product, then retro,
@@ -77,7 +78,7 @@ divisions without it). Render the summary (`docs/data/<stock>-1-summary.qmd`) af
 it reads the report caches. `R/run_models.sh <stock>` runs fit, selection, sync, report and
 summary unattended.
 
-Sensitivity sections (`*-section.qmd`, included from `report.qmd`):
+Sensitivity sections (`docs/sdmtmb/sections/*-section.qmd`, included from `<stock>-6-report.qmd`):
 
 - `region-section.qmd` — regional contributions: the index summed by ICES division
   (`index_by_region()`), with hauls per division.
@@ -99,7 +100,7 @@ Sensitivity sections (`*-section.qmd`, included from `report.qmd`):
 ## Annual update mode
 
 Once the specification is selected, the report is re-run every year for the assessment. Keep
-it an update report, not a repeat of model selection (that stays in `validate.qmd` and the
+it an update report, not a repeat of model selection (that stays in `<stock>-5-validate.qmd` and the
 benchmark documentation):
 
 - **Fit the final model from `config.yaml`** through one function used by every product, and

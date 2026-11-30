@@ -1,6 +1,7 @@
 ---
 name: index-cpue-model
-description: Standardise commercial CPUE into a relative abundance index with glmmTMB (GLMM), mgcv (GAMM) or sdmTMB (spatio-temporal GLMM) — effort as offset or covariate, vessel and year-level random effects, reference conditions, area-weighted prediction over the fished domain, AIC selection on the catch scale, grouped residual dispersion, vessel bootstrap, retrospective and final-month sensitivity, and export for the assessment. Use after the CPUE records are prepared (index-cpue-data).
+description: Standardise commercial CPUE into an abundance index with glmmTMB, mgcv or sdmTMB (effort, vessel effects, area-weighted prediction, selection, bootstrap, retro, export). Use after index-cpue-data; for survey indices use index-sdmtmb.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

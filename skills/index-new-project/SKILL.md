@@ -1,6 +1,7 @@
 ---
 name: index-new-project
-description: Start a new sdmTMB survey-index project for a species — run the structured questionnaire, confirm a plan, then scaffold a new project folder from project-template with config.yaml. Use when the user says "make a biomass/abundance index for <species> using index-wise", or asks to start/scaffold a new survey index.
+description: Start a new sdmTMB survey-index project with a questionnaire, a plan and a scaffold from project-template with config.yaml. Use for "make a biomass index for <species> using index-wise" or to scaffold a new survey index.
+license: MIT
 ---
 
 <!-- pack-resources:start -->
@@ -87,9 +88,9 @@ every answer for `ai/memory/scaffold-interview.md`.
     meeting dates (they set the schedule), and whether the rendered documents go to a website.
 16. **Several stocks** — one stock per project, or several related stocks (e.g. two species in
     the same area for the same benchmark) sharing the data compilation and the documents? Record
-    which settings differ between them. The template scaffolds one stock; for several stocks,
-    follow `project-structure.md` (*Multiple species*) and the two-species layout described in
-    `memory/third-project-lessons.md` until the template supports it directly.
+    which settings differ between them. For several stocks, give each a `SPECIES_SETTINGS`
+    entry with the settings that differ; the scaffold then writes numbered documents for every
+    stock (`project-structure.md`, *Multiple species*).
 17. **Machines** — where is the Biotic database (data compilation), and which server runs the
     fits, the model selection and the renders? Is a cluster (Sigma2) available for the
     selection? The answers set up `ai/hpc-wise.yml` with hpc-wise and the order in

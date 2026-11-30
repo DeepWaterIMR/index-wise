@@ -1,6 +1,7 @@
 ---
 name: index-validate-model
-description: Step 3 of the index workflow — validate and select the sdmTMB model via cross-validation and sensitivity analysis (mesh, random-field structure, anisotropy/barrier, fixed effects, family, prediction grid). Use after a first feasible model works (step 2). For sdmTMB index work outside a scaffolded index-wise project, use index-sdmtmb.
+description: Step 3 of index-wise. Validate and select the sdmTMB model by cross-validation and sensitivity (mesh, fields, anisotropy or barrier, covariates, family, grid). Use after step 2 in a scaffolded project; elsewhere use index-sdmtmb.
+license: MIT
 ---
 
 <!-- pack-resources:start -->

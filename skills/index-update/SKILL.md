@@ -1,6 +1,7 @@
 ---
 name: index-update
-description: Update index-wise to the latest version — git pull the index-wise repo and re-sync the index-* skills into the global skills folder. Use when the user says "update index-wise", "pull the latest index-wise", or asks for newer index-building recipes/skills.
+description: Update index-wise with git pull and re-sync the index-* skills. Use when the user says "update index-wise" or asks for newer index recipes or skills.
+license: MIT
 ---
 
 <!-- pack-resources:start -->
