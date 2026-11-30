@@ -12,10 +12,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DeepWaterIMR/wise-writing
+          # Pinned to a reviewed commit; move it when wise-writing changes what this job uses.
+          ref: 83efb7488ae9693cb8bcd5bbe166f1a0521463e0
           path: wise-writing
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DeepWaterIMR/spict-wise
+          # Pinned to a reviewed commit; move it when spict-wise changes what this job uses.
+          ref: 34ed0755190cc5b4e42a18bd4c4db69631145ba9
           path: spict-wise
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
