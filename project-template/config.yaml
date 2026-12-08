@@ -136,12 +136,13 @@ GRID_KM: 10                           # prediction grid cell size (km)
 MESH_CUTOFF_KM: 60                    # make_mesh cutoff (km)
 BARRIER: false                        # add a land barrier mesh?
 CV_FOLDS: 10                          # space-time block cross-validation folds (Step 3)
-CV_BLOCK_KM: null                     # block size (km); null = largest Matérn range of the Step 2 fit, rounded up to 50 km
+CV_BLOCK_KM: null                     # block size (km); null = nearest-neighbour distance matching (kNNDM): the largest block size of the flat part of the distance-mismatch curve (cv_block_size())
 MESH_LADDER_KM: [15, 20, 30, 40, 50]  # mesh cutoffs compared in the selection (stage 1); per stock where different
 # Model selection (R/validation/, knowledge/model-selection.md). All keys optional.
 SELECTION:
   CV_TOP_N: 3                         # candidates cross-validated after the AIC ranking
   MESH_TOL: 0.05                      # mesh: index within 5 % of the best-ELPD cutoff
+  BLOCK_TOL: 0.1                      # CV block size: flat part of the distance-mismatch curve, within 10 % of its lowest
   GRID_TOL: 0.01                      # grid: index within 1 % of the finest grid
   WINDOW: 5                           # years in the end-of-series mean
   GRID_LADDER_KM: [5, 10, 20, 30, 50, 100, 200]

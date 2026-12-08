@@ -116,7 +116,7 @@ computational setting is the index of the best-predicting model, not the one-SE 
 fit time, so 20 km; ling: 30 km best and 40 km 7 % away, so 30 km). With random-haul folds, held-out log-likelihood keeps improving as the mesh is
 refined, because a finer field fits local, station-scale structure that neighbouring training
 hauls share with the held-out ones; that would push the mesh towards the finest one tested. Block
-folds sized by the Matérn range remove those neighbours, and the finer meshes then often predict
+folds remove those neighbours, and the finer meshes then often predict
 *worse* (ling ICES 1–2, 2026: 30 km best, 20 and 15 km more than two SEs below it). If only
 random folds are available, use the index-stability rule below as the primary criterion.
 
@@ -479,21 +479,40 @@ far. A fold holds out an area in some years while the same area stays in the tra
 other years — exactly what the index does when it predicts a grid cell that was not sampled in a
 given year.
 
-- **Block size = the Matérn range.** Blocks narrower than the residual correlation range leave
-  held-out hauls correlated with training hauls nearby, and the score turns optimistic (Roberts
-  et al. 2017; Valavi et al. 2019). Use the largest component `range` of the Step 2 fit
-  (`matern_range()`: the distance where the correlation drops to ~0.13, √(8ν)/κ with ν = 1),
-  rounded up to 50 km; `CV_BLOCK_KM` in `config.yaml` overrides it. `blockCV::cv_spatial_autocor()`
-  estimates the same quantity from a variogram; the model-based range is the structure the index
-  model actually fits. In ling/tusk ICES 1–2 (2026) the ranges were 90–350 km, so 100 km blocks
-  were too small.
+- **Block size by nearest-neighbour distance matching (kNNDM; Milà et al. 2022; Linnenbrink et
+  al. 2024).** The score measures the prediction error of the index only if the held-out hauls
+  are about as far from the training hauls as the grid cells are from the hauls. Blocks that are
+  too small leave training hauls right next to the held-out ones (optimistic, like random folds;
+  Roberts et al. 2017); blocks that are too large test long extrapolations the index seldom
+  makes (pessimistic when the hauls cover the region; Wadoux et al. 2021). For each candidate
+  size (10–400 km) `block_size_distances()` makes the folds and compares the distance from each
+  held-out haul to the nearest training haul *of the same year* with the distance from each grid
+  cell to the nearest haul of the same year; the mismatch is the Wasserstein-1 distance (mean
+  absolute difference of quantiles, km). The curve is typically flat over small and intermediate
+  sizes and rises steeply for large ones: small blocks match the bulk of the grid cells (close
+  to a haul) but miss the tail of cells far from any haul in poorly sampled years, larger blocks
+  reach the tail but move the bulk. **Use the largest block size of the flat part**
+  (`knndm_block_size()`: from the lowest mismatch, larger sizes while within `SELECTION:
+  BLOCK_TOL`, default 10 %, of the lowest). This follows parsimony: among sizes that match about
+  equally well, the largest is the strictest test of prediction away from the training hauls,
+  so a more complex model wins only if it predicts better even with the least local
+  information. `CV_BLOCK_KM` in `config.yaml` overrides it (e.g. one size for two species of a
+  project: the smaller of their flat-part maxima). The validate document shows the distance
+  distributions, the mismatch curve and a schematic (`docs/assets/cv-block-schematic.svg`).
+  Ling/tusk ICES 1–2 (2026): grid cells median 19–23 km and 90 % within 100–120 km of a haul;
+  mismatch flat 10–150 km (ling) and 10–100 km (tusk), steep above 200 km; 100 km used for both.
+  The earlier rule, **blocks as wide as the Matérn range** (`matern_range()`, 300–400 km there),
+  gave held-out hauls a median 85–95 km from the training data, a mismatch 2–2.6 times the
+  flat-part level: the range says how far the fields stay correlated, not how far the index
+  predicts. With 100 km instead of range-sized blocks and the same candidates, the
+  mesh, field, geometry and fixed-effect decisions of ling stayed the same; the family pick
+  swapped between two delta families less than half an SE apart.
 - **Usability check.** Every fold fit of the base model must converge with a positive-definite
   Hessian. If not, the folds (or the model) need changing before any comparison means anything.
 - **Make the folds once and save them** (`cv-folds.rds`), so every stage scores the same hauls
   and paired differences are valid. Re-make them (and rerun every stage) when the model data
-  change — a filter, a dropped nation, a new year — or when the base fit's range changes the
-  block size; never compare CV results across two fold sets. Removing one nation's hauls in
-  ling/tusk ICES 1–2 (2026) lengthened the tusk range and moved the blocks from 250 to 300 km.
+  change — a filter, a dropped nation, a new year — or when the prediction grid or the hauls
+  change the block size; never compare CV results across two fold sets.
 
 Alternatives, for special questions only:
 

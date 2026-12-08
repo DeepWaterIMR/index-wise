@@ -158,14 +158,124 @@ matern_range <- function(fit) {
   })
 }
 
-# Block size for space-time cross-validation: cfg$CV_BLOCK_KM when set, otherwise the largest
-# Matérn range of the base (total biomass IID) model rounded up to `round_km`, so that a
-# held-out block is about as wide as the distance over which residuals stay correlated
-# (Roberts et al. 2017; Valavi et al. 2019).
-cv_block_size <- function(cfg, out_dir, round_km = 50) {
+# Block size for space-time cross-validation: cfg$CV_BLOCK_KM when set, otherwise the block size
+# chosen by nearest-neighbour distance matching (block_size_distances(), knndm_block_size()) with
+# the tolerance cfg$SELECTION$BLOCK_TOL (default 0.1).
+cv_block_size <- function(cfg, out_dir, dt) {
   if (!is.null(cfg$CV_BLOCK_KM)) return(cfg$CV_BLOCK_KM)
-  fit <- readRDS(file.path(out_dir, "model-fit-total-iid.rds"))
-  round_km * ceiling(max(matern_range(fit)$range_km) / round_km)
+  bs <- block_size_distances(dt, readRDS(file.path(out_dir, "prediction-grid.rds")), k = cfg$CV_FOLDS %||% 10)
+  knndm_block_size(bs$table, tol = cfg$SELECTION$BLOCK_TOL %||% 0.1)
+}
+
+# The block size used: the largest block size of the flat part of the mismatch curve. Starting
+# from the size with the lowest mismatch, larger sizes are accepted while the mismatch stays
+# within `tol` of the lowest; the first size beyond that ends the flat part. Among block sizes
+# that match the prediction distances about equally well, the largest gives the strictest test
+# of prediction away from the training hauls, so a more complex model is selected only if it
+# predicts better even then (parsimony; ling and tusk ICES 1-2, 2026).
+knndm_block_size <- function(tab, tol = 0.1) {
+  tab <- tab[order(tab$block_km), ]
+  i <- which.min(tab$w1)
+  while (i < nrow(tab) && tab$w1[i + 1] <= (1 + tol) * min(tab$w1)) i <- i + 1
+  tab$block_km[i]
+}
+
+# Distance from each point of `q` to the nearest point of `ref` (matrices of X, Y in km); NA
+# when `ref` is empty.
+nn_dist <- function(q, ref, chunk = 5000) {
+  if (!nrow(ref)) return(rep(NA_real_, nrow(q)))
+  unlist(lapply(split(seq_len(nrow(q)), ceiling(seq_len(nrow(q)) / chunk)), function(i) {
+    d2 <- outer(q[i, 1], ref[, 1], "-")^2 + outer(q[i, 2], ref[, 2], "-")^2
+    sqrt(apply(d2, 1, min))
+  }), use.names = FALSE)
+}
+
+# Block size by nearest-neighbour distance matching (kNNDM; Milà et al. 2022, Linnenbrink et al.
+# 2024). The index predicts every grid cell in every year, mostly from the nearest hauls of that
+# year; a held-out haul is predicted from the nearest training hauls of its year. For each
+# candidate block size the folds are made as in the selection, and the distances from the
+# held-out hauls to the nearest training haul of the same year are compared with the distances
+# from the grid cells to the nearest haul of the same year. The mismatch is the Wasserstein-1
+# distance between the two distributions (mean absolute difference of their quantiles, km); the
+# best block size has the smallest. Returns the distances and a summary table.
+block_size_distances <- function(dt, grid, k = 10, blocks = c(10, 25, 50, 75, 100, 150, 200, 300, 400)) {
+  xy <- function(d) as.matrix(d[, c("X", "Y")])
+  yrs <- sort(unique(dt$year))
+  pred <- unlist(lapply(yrs, function(y) nn_dist(xy(grid[grid$year == y, ]), xy(dt[dt$year == y, ]))))
+  cv <- lapply(blocks, function(b) {
+    f <- make_spacetime_folds(dt, b, k = k)
+    d <- rep(NA_real_, nrow(dt))
+    for (y in yrs) {
+      iy <- dt$year == y
+      for (j in unique(f[iy])) {
+        te <- iy & f == j
+        d[te] <- nn_dist(xy(dt[te, ]), xy(dt[iy & f != j, ]))
+      }
+    }
+    d
+  })
+  p <- seq(0.005, 0.995, 0.005)
+  w1 <- function(a) mean(abs(stats::quantile(a, p, na.rm = TRUE) - stats::quantile(pred, p)))
+  tab <- tibble::tibble(
+    block_km = blocks,
+    w1 = vapply(cv, w1, numeric(1)),
+    median_km = vapply(cv, stats::median, numeric(1), na.rm = TRUE),
+    p90_km = vapply(cv, function(d) unname(stats::quantile(d, 0.9, na.rm = TRUE)), numeric(1)),
+    no_training = vapply(cv, function(d) mean(is.na(d)), numeric(1))
+  )
+  list(pred = pred, cv = stats::setNames(cv, blocks), table = tab)
+}
+
+# block_size_distances() cached in `dir` (the species output folder); recomputed when the hauls,
+# the grid, the folds or the candidate sizes change. `block_km`, the block size in use, is always
+# among the candidate sizes.
+load_block_size_distances <- function(dt, grid, dir, k = 10, block_km = NULL,
+                                      blocks = c(10, 25, 50, 75, 100, 150, 200, 300, 400)) {
+  blocks <- sort(unique(c(blocks, block_km)))
+  f <- file.path(dir, "block-size-distances.rds")
+  if (file.exists(f)) {
+    bs <- readRDS(f)
+    if (identical(bs$haul_id, dt$haul_id) && identical(bs$k, k) && identical(bs$blocks, blocks) &&
+        identical(bs$n_grid, nrow(grid))) return(bs)
+  }
+  bs <- c(block_size_distances(dt, grid, k = k, blocks = blocks),
+          list(haul_id = dt$haul_id, k = k, blocks = blocks, n_grid = nrow(grid)))
+  saveRDS(bs, f)
+  bs
+}
+
+# Block-size figure: (a) cumulative distributions of the distance to the nearest haul of the same
+# year, for the grid cells and for the held-out hauls at some block sizes; (b) the distance
+# mismatch (Wasserstein-1) by block size, with the block size used filled.
+plot_block_size <- function(bs, block_km, show = c(10, 25, 100, 400), xmax = 300,
+                            labels = c("a", "b"), title = NULL) {
+  show <- sort(unique(c(intersect(show, bs$table$block_km), block_km)))
+  lev <- c("Grid cells (target)", paste(show, "km blocks"))
+  long <- dplyr::bind_rows(
+    tibble::tibble(series = lev[1], km = bs$pred),
+    purrr::map_dfr(show, function(b) tibble::tibble(series = paste(b, "km blocks"), km = bs$cv[[as.character(b)]]))
+  ) |>
+    dplyr::filter(!is.na(.data$km)) |>
+    dplyr::mutate(series = factor(.data$series, lev))
+  p_ecdf <- ggplot2::ggplot(long, ggplot2::aes(.data$km, colour = .data$series, linewidth = .data$series)) +
+    ggplot2::stat_ecdf() +
+    ggplot2::coord_cartesian(xlim = c(0, xmax)) +
+    ggplot2::scale_colour_manual(values = stats::setNames(c("black", scales::hue_pal()(length(show))), lev)) +
+    ggplot2::scale_linewidth_manual(values = stats::setNames(c(1.2, rep(0.5, length(show))), lev)) +
+    ggplot2::labs(x = "Distance to the nearest haul of the same year (km)", y = "Cumulative proportion",
+                  colour = NULL, linewidth = NULL) +
+    ggplot2::ggtitle(title) +
+    ggplot2::theme_bw(base_size = 9) +
+    ggplot2::theme(legend.position = "inside", legend.position.inside = c(0.98, 0.02),
+                   legend.justification = c(1, 0), legend.background = ggplot2::element_blank())
+  p_w1 <- ggplot2::ggplot(bs$table, ggplot2::aes(.data$block_km, .data$w1)) +
+    ggplot2::geom_line(colour = "grey40") +
+    ggplot2::geom_point(ggplot2::aes(fill = .data$block_km == .env$block_km), shape = 21, size = 2) +
+    ggplot2::scale_fill_manual(values = c(`TRUE` = "black", `FALSE` = "white"), guide = "none") +
+    ggplot2::labs(x = "Block size (km)", y = "Distance mismatch (km)") +
+    ggplot2::ggtitle(if (is.null(title)) NULL else " ") +
+    ggplot2::theme_bw(base_size = 9)
+  cowplot::plot_grid(p_ecdf, p_w1, labels = labels, label_size = 10, rel_widths = c(1.4, 1))
 }
 
 # Space-time block cross-validation folds. `X`/`Y` are in km. The region is divided into
@@ -195,7 +305,7 @@ make_spacetime_folds <- function(dt, block_km, k = 10, seed = 1) {
 load_cv_folds <- function(dt, cfg, out_dir, sel_dir) {
   f <- file.path(sel_dir, "cv-folds.rds")
   if (!file.exists(f)) {
-    folds <- make_spacetime_folds(dt, cv_block_size(cfg, out_dir), k = cfg$CV_FOLDS %||% 10)
+    folds <- make_spacetime_folds(dt, cv_block_size(cfg, out_dir, dt), k = cfg$CV_FOLDS %||% 10)
     attr(folds, "haul_id") <- dt$haul_id
     saveRDS(folds, f)
   }

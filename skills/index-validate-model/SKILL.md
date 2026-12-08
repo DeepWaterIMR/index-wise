@@ -75,7 +75,8 @@ first:
    time and grid size reported.
 
 AIC ranks every ladder; cross-validate a shortlist only, with **space–time block folds** sized
-by the Matérn range of the Step 2 fit (`load_cv_folds()`; never random-haul folds for selection),
+by nearest-neighbour distance matching, the largest block size of the flat part of the
+distance-mismatch curve (`load_cv_folds()`, `cv_block_size()`; never random-haul folds for selection),
 and compare candidates by the paired ΔELPD and its SE (`cv_paired()`), reported as the
 difference from the best candidate of the selection set so the one-SE rule reads off one row. Explain ELPD and the folds
 in the document's methods, and name each stage's incoming and selected model — see

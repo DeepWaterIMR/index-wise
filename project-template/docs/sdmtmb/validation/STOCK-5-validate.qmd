@@ -54,12 +54,19 @@ sel_mesh_tol <- cfg$SELECTION$MESH_TOL %||% 0.05
 sel_grid_tol <- cfg$SELECTION$GRID_TOL %||% 0.01
 form_base <- stats::as.formula(paste("value ~ 0 + fyear +", paste(terms, collapse = " + ")))
 
-# Spatial range of the base model from the first-model document; it sets the CV block size.
-base_range <- matern_range(readRDS(file.path(out_dir, "model-fit-total-iid.rds")))
 # Fold assignments are made once and saved, so every stage scores the same held-out hauls.
 folds <- load_cv_folds(dt, cfg, out_dir, sel_dir)
 block_km <- attr(folds, "block_km")
 n_folds <- attr(folds, "k")
+# Nearest-haul distances behind the block size (nearest-neighbour distance matching), cached.
+block_sizes <- load_block_size_distances(dt, grid, out_dir, k = n_folds, block_km = block_km)
+bs_tab <- block_sizes$table
+bs_tol <- cfg$SELECTION$BLOCK_TOL %||% 0.1
+bs_best <- bs_tab$block_km[which.min(bs_tab$w1)]
+bs_max <- knndm_block_size(bs_tab, bs_tol)
+bs_flat <- bs_tab$block_km[bs_tab$w1 <= (1 + bs_tol) * min(bs_tab$w1)]
+pred_q <- round(stats::quantile(block_sizes$pred, c(0.5, 0.9)))
+cv_q <- round(unlist(bs_tab[bs_tab$block_km == block_km, c("median_km", "p90_km")]))
 
 # Everything the stages hold constant. Only what a stage varies differs between its rows.
 sel_args <- list(
@@ -73,7 +80,6 @@ run_stage <- function(candidates, prefix, ...) {
   do.call(sdmTMB_selection, utils::modifyList(sel_args, c(list(candidates = candidates, cache_prefix = prefix), list(...))))
 }
 stage_mesh_km <- if (file.exists(file.path(sel_dir, "decisions.rds"))) readRDS(file.path(sel_dir, "decisions.rds"))$mesh_km else cfg$MESH_CUTOFF_KM
-range_text <- function(r) paste0(round(r$range_km), " km (95 % CI ", round(r$lwr), "–", round(r$upr), ")")
 # Height of the fold map (4 x 2 panels with equal axes at 6.69 in width) from the extent of the
 # block squares, so the figure has no empty space above and below.
 fold_yrs <- utils::tail(sort(unique(dt$year)), 8)
@@ -124,7 +130,34 @@ Cross-validation refits a model with part of the hauls held out (a fold) and sco
 
 The folds are therefore **space–time blocks**: the region is divided into squares, every square–year combination is a group, and the groups are assigned to `r n_folds` folds, largest first to the fold with the fewest hauls so far, which keeps the folds even although the hauls are clustered (@tbl-validate-cv-folds). A fold holds out an area in some years while the same area stays in the training data in other years, which mimics predicting an unsampled cell–year from the spatial field and from the neighbouring years (@fig-validate-cv-fold-map). Held-out hauls are given zero weight in the likelihood instead of being removed [@anderson2025], so every year stays in every fold fit.
 
-The block size follows the spatial correlation of the latent random fields [@roberts2017; @valavi2019]: blocks narrower than the correlation range leave held-out hauls correlated with training hauls a short distance away, and the score becomes optimistic. The base model of the first-model document has a Matérn range, the distance at which the spatial correlation falls to about 0.13 ($\sqrt{8\nu}/\kappa$ with smoothness $\nu = 1$) [@lindgren2011], of `r range_text(base_range[1, ])` in the encounter component and `r range_text(base_range[2, ])` in the positive component; the spatiotemporal fields share these ranges. The blocks are `r block_km` km squares, the larger range rounded up to 50 km. `blockCV::cv_spatial_autocor()` estimates the same quantity from an empirical variogram of the response or of residuals [@valavi2019]; the model-based range is used here because it is the correlation structure that the index model fits.
+The block size decides how far a held-out haul is from the nearest haul that the model was fitted to, and therefore what the score measures (@fig-validate-block-schematic). The index predicts every grid cell in every year, mostly from the nearest hauls of that year. The score measures the prediction error of the index when the held-out hauls are about as far from the training hauls as the grid cells are from the hauls. Blocks that are too small leave training hauls right next to the held-out ones, often at the same station, so the score is optimistic, as with random folds [@roberts2017]. Blocks that are too large test the model on long extrapolations that the index seldom makes, so the score is pessimistic when the hauls cover the prediction area [@wadoux2021]. Choosing the block size from the spatial correlation range of the model, a common rule [@roberts2017; @valavi2019], tends to give blocks of this kind: the range describes how far the fields stay correlated, not how far the index has to predict.
+
+![How the block size changes what the cross-validation measures. The same hauls are shown in each panel. The index predicts each grid cell mostly from the nearest hauls of the same year (left). With small blocks, a held-out haul has a training haul right next to it; with large blocks, the held-out hauls in the middle of a block are far from any training haul. The block size is chosen so that the held-out hauls are about as far from the training hauls as the grid cells are from the hauls.](../../assets/cv-block-schematic.svg){#fig-validate-block-schematic width=100%}
+
+The block size is therefore chosen by **nearest-neighbour distance matching** [kNNDM; @mila2022; @linnenbrink2024]. For each candidate size from `r min(bs_tab$block_km)` to `r max(bs_tab$block_km)` km, the folds are made as above, and the distance from each held-out haul to the nearest training haul of the same year is calculated. Its distribution is compared with the target, the distribution of the distance from each grid cell to the nearest haul of the same year. The mismatch between the two is the Wasserstein distance, the mean absolute difference between their quantiles (km); a perfect match has a mismatch of zero (@fig-validate-block-size, @tbl-validate-block-size).
+
+The target usually has two parts. Most grid cells are close to a haul of the same year: half are within `r pred_q[1]` km. But 10 % are more than `r pred_q[2]` km away, in parts of the region that were not sampled that year. Small blocks reproduce the first part, because most held-out hauls still have a training haul a few kilometres away, but they miss the tail of distant cells. Larger blocks reach further into the tail but move the bulk of the distances away from the target. The mismatch weighs the two errors against each other, so it is often nearly flat over a range of block sizes and rises steeply for larger blocks (@fig-validate-block-size b). The mismatch is lowest for `r bs_best` km blocks and stays within `r 100 * bs_tol` % of the lowest for `r paste(bs_flat, collapse = ", ")` km.
+
+Following the parsimony principle, the **largest block size of the flat part** is used: the largest size whose mismatch is still within `r 100 * bs_tol` % of the lowest, before the mismatch starts to rise (`r bs_max` km). Among block sizes that match the prediction distances about equally well, the largest gives the strictest test of prediction away from the training hauls. Larger blocks leave fewer training hauls right next to the held-out ones, which is the main way a cross-validation score rewards models that overfit local structure [@roberts2017]; with the largest blocks of the flat part, a more complex model is selected only if it predicts better even with the least local information. The largest blocks of the flat part also reach furthest into the tail of distant grid cells, so the score reflects how well a model predicts the poorly sampled cells. `r if (block_km == bs_max) paste0("The blocks are ", block_km, " km squares.") else paste0("The blocks are ", block_km, " km squares, set in config.yaml (CV_BLOCK_KM); the largest block size of the flat part is ", bs_max, " km.")` With these blocks, the median distance from a held-out haul to the nearest training haul is `r cv_q[1]` km (90 % within `r cv_q[2]` km).
+
+```{r}
+#| label: fig-validate-block-size
+#| fig-height: 3
+#| fig-cap: "Distance to the nearest haul of the same year, for the grid cells (the target) and for the held-out hauls of the cross-validation with different block sizes. (a) Cumulative distributions. (b) Mismatch between the distances of the held-out hauls and of the grid cells (Wasserstein distance) by block size; the filled point is the block size used."
+plot_block_size(block_sizes, block_km)
+```
+
+```{r}
+#| label: tbl-validate-block-size
+#| tbl-cap: !expr 'paste0("Distance from the held-out hauls to the nearest training haul of the same year by block size (median / 90th percentile, km) and the mismatch with the distances from the grid cells to the nearest haul (Wasserstein distance, km). The first row is the target, the grid-cell distances. Bold: mismatch within ", 100 * bs_tol, " % of the lowest.")'
+w <- formatC(bs_tab$w1, format = "f", digits = 1)
+w <- ifelse(bs_tab$w1 <= (1 + bs_tol) * min(bs_tab$w1), paste0("**", w, "**"), w)
+knitr::kable(tibble::tibble(
+  Blocks = c("Grid cells (target)", paste(bs_tab$block_km, "km")),
+  Distance = c(paste0(pred_q[1], " / ", pred_q[2]), paste0(round(bs_tab$median_km), " / ", round(bs_tab$p90_km))),
+  Mismatch = c("–", w)
+), align = "lrr")
+```
 
 ```{r}
 #| label: tbl-validate-cv-folds

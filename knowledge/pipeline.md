@@ -33,8 +33,8 @@ result.
    inventory below).
 5. **Data documents** on the data machine: survey selection (recompiles), data report, stock
    background. Then rsync `data/output/` and `data/source/` to the server.
-6. **First fit** on the server: it writes the base fit (which sets the CV block size) and the
-   prediction grid.
+6. **First fit** on the server: it writes the base fit and the prediction grid (the grid and
+   the hauls set the CV block size).
 7. **Model selection**: mesh stage first, then fields, geometry, fixed effects, family, grid;
    render the validate document from the stage caches.
 8. **Write the selected specification into `config.yaml`** (`FINAL_MODEL`, mesh, grid, smoothed
