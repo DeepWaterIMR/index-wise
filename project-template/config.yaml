@@ -185,6 +185,7 @@ ASSESSMENT_INDEX_TIMING: 0.5          # fraction of the INDEX year; confirm agai
 FINAL_MODEL: null
 SMOOTHED_SPATIAL: "off"               # spatial field of the smoothed total-biomass index (no year factor)
 SMOOTHED_SPATIOTEMPORAL: "ar1"        # its spatiotemporal fields (selected among the smoothed candidates in validate.qmd)
+PROJECT_NAME: null                    # project name recorded in the hand-off provenance; null = the project folder name
 ASSESSMENT_CANDIDATE_INDICES: ["Total biomass (IID)", "Fishable biomass (IID)"]  # exported as assessment hand-offs (legacy name SPICT_CANDIDATE_INDICES is still read)
 ASSESSMENT_RECOMMENDED_INDEX: null    # the index project's recommendation (per stock); the assessment project decides (SELECTED_INDEX there); legacy name SPICT_RECOMMENDED_INDEX
 ASSESSMENT_RECOMMENDATION_REASON: null  # why that index is recommended, as a clause after "because" (per stock), e.g. "too few hauls caught fishable fish for a robust fishable index"

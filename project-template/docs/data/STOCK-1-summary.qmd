@@ -231,14 +231,14 @@ The fitted models and their checks are in `r links$report`. `r if (have_results)
 #| label: fig-summary-indices
 #| eval: !expr have_results
 #| fig-height: 7.5
-#| fig-cap: !expr 'paste0("Survey indices of ", sp, " in ", area_label, if (bias_corrected) " (bias-corrected)" else "", ". A) Biomass in the prediction region (kt) with 95 % confidence intervals. B) Each index divided by its mean. C) Coefficient of variation. ", if (!is.null(rec)) paste0("The ", lc_first(sub(" \\\\(IID\\\\)", "", rec)), " index is recommended for ", assessment_model, "; the fishable index is shown alongside it and the smoothed index as a reference for the trend.") else paste0("The total and fishable biomass (IID) indices are the candidates for ", assessment_model, "; the smoothed index is a reference."))'
+#| fig-cap: !expr 'paste0("Survey indices of ", sp, " in ", area_label, if (bias_corrected) " (bias-corrected)" else "", ". A) Biomass in the prediction region (kt) with 95 % confidence intervals. B) Each index divided by its mean. C) Coefficient of variation. ", if (!is.null(rec)) paste0("The ", lc_first(sub(" (IID)", "", rec, fixed = TRUE)), " index is recommended for ", assessment_model, "; the ", lc_first(sub(" (IID)", "", setdiff(cand, rec)[1], fixed = TRUE)), " index is shown alongside it and the smoothed index as a reference for the trend.") else paste0("The total and fishable biomass (IID) indices are the candidates for ", assessment_model, "; the smoothed index is a reference."))'
 plot_report_indices(index_tab)
 ```
 
 ```{r}
 #| label: tbl-summary-assessment
 #| eval: !expr have_results
-#| tbl-cap: !expr 'paste0(if (!is.null(rec)) paste0("Index of ", sp, " recommended for ", assessment_model, " (", lc_first(sub(" \\\\(IID\\\\)", "", rec)), ") and the fishable biomass index (≥ ", cfg$OVER_CM, " cm) presented alongside it") else paste0("Indices of ", sp, " proposed for ", assessment_model, ": total biomass and fishable biomass (≥ ", cfg$OVER_CM, " cm)"), " in the prediction region (t)", if (bias_corrected) ", bias-corrected" else "", ", with their coefficients of variation.")'
+#| tbl-cap: !expr 'paste0(if (!is.null(rec)) paste0("Index of ", sp, " recommended for ", assessment_model, " (", lc_first(sub(" (IID)", "", rec, fixed = TRUE)), ") and the ", lc_first(sub(" (IID)", "", setdiff(cand, rec)[1], fixed = TRUE)), " index presented alongside it") else paste0("Indices of ", sp, " proposed for ", assessment_model, ": total biomass and fishable biomass (≥ ", cfg$OVER_CM, " cm)"), " in the prediction region (t)", if (bias_corrected) ", bias-corrected" else "", ", with their coefficients of variation.", if (!is.null(rec)) paste0(" Fishable biomass is that of fish ≥ ", cfg$OVER_CM, " cm.") else "")'
 index_tab |>
   dplyr::filter(model %in% cand) |>
   dplyr::transmute(Year = year, model = sub(" \\(IID\\)", "", model),

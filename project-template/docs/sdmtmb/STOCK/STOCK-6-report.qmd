@@ -546,7 +546,7 @@ if (compute_done) {
            index_type = cfg$ASSESSMENT_INDEX_TYPE,
            timing = index_timing,
            spatial_scope = cfg$REGION,
-           provenance = list(project = "lotidae-assessment-index (index-wise)",
+           provenance = list(project = paste(cfg$PROJECT_NAME %||% basename(here::here()), "(index-wise)"),
                              source = paste(sp, "survey indices report"),
                              specification = describe_spec(list(
                                year = TRUE, terms = final$TERMS, spatial = final$SPATIAL,
